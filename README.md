@@ -1,6 +1,6 @@
 # Zone heating with a Sonoff 4CH R3 and Zigbee sensors
 
-Room-by-room heating in Home Assistant, with no cloud for the relays or sensors. A Sonoff 4CH R3 running ESPHome switches the heating for each room, Zigbee sensors measure the temperature, and a short Pyscript program decides when to heat and when to start the boiler.
+Room-by-room heating in Home Assistant, with no cloud for the relays or sensors. A Sonoff 4CH R3 running ESPHome switches the heating for each room, Zigbee sensors measure the temperature, and a short Pyscript program decides when to heat and when to start the boiler. The actuators are from Engo M30. 
 
 <p>
   <img src="images/manifold.jpg" height="330" alt="Underfloor heating manifold with four black actuators wired to the Sonoff 4CH R3">
