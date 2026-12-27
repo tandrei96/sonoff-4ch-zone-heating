@@ -37,7 +37,7 @@ In the example, relays 1 and 2 belong to the living room, and relays 3 and 4 to 
 |---|---|
 | Flashing the Sonoff through an ESP32 | Done on real hardware |
 | ESPHome configuration | In use at home; the published version has English names and compiles with ESPHome 2026.12.2 |
-| Heating program | Runs in a real home with other names; the published version makes the same decisions in simulated tests |
+| Room thermostats and heating program | Tested in a real home with other names: raising one room's target turned on only its relays and the boiler, and lowering it turned them off. The published version makes the same decisions in simulated tests |
 | Notification example | Simplified from a working automation, not tested in this form |
 
 ## ⚠️ Safety

@@ -61,6 +61,14 @@ In Home Assistant, open **Settings > Devices & services > Zigbee Home Automation
 2. Restart Home Assistant.
 3. Open each new thermostat, set it to **Heat** and choose a temperature. New thermostats start turned off. Later, your settings are kept after a restart.
 
+To show each thermostat in its room on your phone:
+
+1. Go to **Settings > Devices & services > Entities** and search for the thermostat, for example `climate.living_room_heating`.
+2. Open its settings (the gear icon) and choose the room under **Area**.
+3. Select **Update**. Don't change the **Entity ID**, because the heating program uses it.
+
+Give the thermostats names that are clearly different from the Zigbee sensors, so you don't adjust the wrong one.
+
 Keep both tolerances at 100. The heating program makes the decisions, and the thermostat only shows them.
 
 ## 7. Install the heating program
@@ -92,4 +100,6 @@ Run only one heating automation at a time, otherwise they will switch the relays
 | `ROM does not support read_flash_slow` | Remove `--no-stub` |
 | ESPHome Web shows `Failed to initialize` | It can't reset the Sonoff through the bridge. Use the commands above |
 | A room doesn't heat | Check that its thermostat is set to **Heat**, not off. Then check in **Developer tools > States** that its relays and sensor are not `unavailable` |
+| A thermostat doesn't appear in its room | Set its **Area**, as described in step 6 |
+| `device did not respond` when changing a comfort value | That setting belongs to the Zigbee sensor, which sleeps to save battery. The heating program doesn't use it. Set the temperature on the room thermostat instead |
 | You want to see each decision | Set `custom_components.pyscript: info` under `logger: logs:` in `configuration.yaml` |
