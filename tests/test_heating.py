@@ -12,11 +12,12 @@ class House:
 
     def __init__(self, script=SCRIPT, function="heating"):
         self.states, self.target, self.calls = {}, 23, []
+        self.room_targets = {}
         self.changed = datetime.now(timezone.utc)
         decorator = lambda *a: (lambda f: f)
         quiet = lambda *a, **k: None
         self.env = {
-            "state": SimpleNamespace(get=self.get, getattr=lambda e: {"temperature": self.target}),
+            "state": SimpleNamespace(get=self.get, getattr=self.attributes),
             "switch": SimpleNamespace(turn_on=lambda entity_id: self.set(entity_id, "on"),
                                       turn_off=lambda entity_id: self.set(entity_id, "off")),
             "climate": SimpleNamespace(turn_on=lambda entity_id: self.set(entity_id, "heat"),
@@ -30,7 +31,14 @@ class House:
         self.run = self.env[function]
 
     def get(self, name):
-        return self.changed if name.endswith(".last_changed") else self.states[name]
+        if name.endswith(".last_changed"):
+            return self.changed
+        if name not in self.states:
+            raise NameError(name)       # what Pyscript does for a missing entity
+        return self.states[name]
+
+    def attributes(self, entity):
+        return {"temperature": self.room_targets.get(entity, self.target)} if entity in self.states else None
 
     def set(self, entity, value):
         self.states[entity] = value
@@ -49,6 +57,9 @@ class HeatingTest(unittest.TestCase):
         self.h.states = {self.boiler: "off", self.living["sensor"]: "23.8", self.bedroom["sensor"]: "23.8"}
         for relay in self.living["relays"] + self.bedroom["relays"]:
             self.h.states[relay] = "off"
+        for room in (self.living, self.bedroom):
+            self.h.states[room["thermostat"]] = "heat"
+            self.h.room_targets[room["thermostat"]] = 24.0
 
     def relays(self, room):
         return [self.h.states[r] for r in room["relays"]]
@@ -82,7 +93,7 @@ class HeatingTest(unittest.TestCase):
         self.assertEqual(self.h.states[self.boiler], "off")
 
     def test_each_room_follows_its_own_target(self):
-        self.living["target"], self.bedroom["target"] = 22.0, 20.5
+        self.h.room_targets = {self.living["thermostat"]: 22.0, self.bedroom["thermostat"]: 20.5}
         # room temperature, expected relays: starts at target - 0.3, stops at target
         for room, other, steps in (
                 (self.living, self.bedroom, [("21.71", "off"), ("21.7", "on"), ("21.99", "on"), ("22.0", "off"), ("21.8", "off")]),
@@ -92,6 +103,29 @@ class HeatingTest(unittest.TestCase):
                 self.h.run()
                 self.assertEqual(self.relays(room), [expected] * 2, temperature)
                 self.assertEqual(self.relays(other), ["off", "off"])
+
+    def test_raising_the_target_starts_heating(self):
+        self.h.run()
+        self.assertEqual(self.relays(self.living), ["off", "off"])
+        self.h.room_targets[self.living["thermostat"]] = 24.5
+        self.h.run()
+        self.assertEqual(self.relays(self.living), ["on", "on"])
+        self.assertEqual(self.relays(self.bedroom), ["off", "off"])
+
+    def test_room_turned_off_never_heats(self):
+        self.test_cold_room_heats_only_itself_and_starts_boiler()
+        self.h.states[self.living["thermostat"]] = "off"
+        self.h.states[self.living["sensor"]] = "15"
+        self.h.run()
+        self.assertEqual(self.relays(self.living), ["off", "off"])
+        self.assertEqual(self.h.states[self.boiler], "off")
+
+    def test_missing_room_thermostat_uses_default_target(self):
+        del self.h.states[self.living["thermostat"]]
+        for temperature, expected in (("23.7", "on"), ("24.0", "off")):
+            self.h.states[self.living["sensor"]] = temperature
+            self.h.run()
+            self.assertEqual(self.relays(self.living), [expected] * 2)
 
     def test_lost_sensor_stops_heating_after_timeout(self):
         self.test_cold_room_heats_only_itself_and_starts_boiler()

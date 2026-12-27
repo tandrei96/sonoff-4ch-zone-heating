@@ -4,7 +4,7 @@ Room-by-room heating in Home Assistant, with no cloud for the relays or sensors.
 
 ## How it works
 
-Each room has its own target temperature, sensor and relays. With a target of 24 °C:
+Each room has its own thermostat in Home Assistant, which you can adjust from your phone, plus its own sensor and relays. With a target of 24 °C:
 
 | Room temperature | What happens |
 |---|---|
@@ -12,7 +12,7 @@ Each room has its own target temperature, sensor and relays. With a target of 24
 | Between 23.7 and 24 °C | Nothing changes |
 | Reaches 24 °C | Only that room's relays turn off |
 
-The boiler thermostat turns on when at least one room needs heat, and off when none does.
+The boiler thermostat turns on when at least one room needs heat, and off when none does. Turning a room's thermostat off stops heating in that room only, with no frost protection.
 
 If something fails:
 
@@ -58,6 +58,7 @@ Follow [docs/GUIDE.md](docs/GUIDE.md): flash the Sonoff, pair the sensors, then 
 |---|---|
 | `esphome/sonoff-4ch.yaml` | ESPHome configuration for the relays and buttons |
 | `pyscript/heating.py` | Heating program for Home Assistant |
+| `homeassistant/room_thermostats.yaml` | One adjustable thermostat per room |
 | `homeassistant/thermostat_alert.yaml` | Optional phone notification |
 | `tools/serial_bridge/` | Turns an ESP32 into a USB-serial adapter |
 | `tests/` | Automated tests, no hardware needed: `python -m unittest discover -s tests` |

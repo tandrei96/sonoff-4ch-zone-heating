@@ -1,0 +1,29 @@
+# One adjustable thermostat per room. Add this to configuration.yaml and restart Home Assistant.
+#
+# pyscript/heating.py makes the decisions; these only hold the target temperature and
+# show whether the room is heating. The tolerances of 100 are intentional: they stop
+# the thermostat from switching the relay by itself at slightly different limits.
+# "heater" is the first relay of the room.
+climate:
+  - platform: generic_thermostat
+    name: "Living room heating"
+    unique_id: living_room_heating
+    heater: switch.sonoff_4ch_relay_1
+    target_sensor: sensor.living_room_temperature
+    min_temp: 15
+    max_temp: 27
+    target_temp_step: 0.5
+    precision: 0.1
+    cold_tolerance: 100
+    hot_tolerance: 100
+  - platform: generic_thermostat
+    name: "Bedroom heating"
+    unique_id: bedroom_heating
+    heater: switch.sonoff_4ch_relay_3
+    target_sensor: sensor.bedroom_temperature
+    min_temp: 15
+    max_temp: 27
+    target_temp_step: 0.5
+    precision: 0.1
+    cold_tolerance: 100
+    hot_tolerance: 100

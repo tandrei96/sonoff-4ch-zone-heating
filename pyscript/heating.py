@@ -1,7 +1,8 @@
 # Room-by-room heating for Home Assistant, using the Pyscript integration.
 # Copy this file to /config/pyscript/heating.py and change the settings below.
 #
-# 1. Each room has its own target temperature, for example 24 C. Only that
+# 1. Each room has its own thermostat in Home Assistant, adjustable from your
+#    phone (see homeassistant/room_thermostats.yaml). With a target of 24 C, only that
 #    room's relays turn on when it drops 0.3 C below the target (23.7 C), and
 #    they turn off when it reaches the target (24 C). In between, the relays
 #    stay as they are (hysteresis), so they don't click constantly.
@@ -29,14 +30,16 @@ ROOMS = [
         "sensor": "sensor.living_room_temperature",
         "relays": ["switch.sonoff_4ch_relay_1",
                    "switch.sonoff_4ch_relay_2"],
-        "target": 24.0,    # desired temperature in this room
+        "thermostat": "climate.living_room_heating",   # sets the target temperature
+        "default_target": 24.0,    # used only if the room thermostat is missing
     },
     {
         "name": "Bedroom",
         "sensor": "sensor.bedroom_temperature",
         "relays": ["switch.sonoff_4ch_relay_3",
                    "switch.sonoff_4ch_relay_4"],
-        "target": 24.0,
+        "thermostat": "climate.bedroom_heating",
+        "default_target": 24.0,
     },
 ]
 
@@ -68,18 +71,32 @@ def heating():
         except (ValueError, TypeError):
             temperature = None
 
+        # Target temperature from the room thermostat. Pyscript raises NameError
+        # if the entity doesn't exist.
+        room_target = room["default_target"]
+        room_off = False
+        try:
+            room_off = state.get(room["thermostat"]) == "off"
+            room_attributes = state.getattr(room["thermostat"])
+            if room_attributes is not None and room_attributes.get("temperature") is not None:
+                room_target = float(room_attributes.get("temperature"))
+        except NameError:
+            log.warning(f"{room['name']}: {room['thermostat']} is missing, using {room_target} C")
+
         # Keep the current state unless a limit is crossed.
         needs_heat = state.get(room["relays"][0]) == "on"
 
-        if temperature is None:
+        if room_off:
+            needs_heat = False
+        elif temperature is None:
             # Ignore short dropouts; stop heating only after SENSOR_TIMEOUT.
             last_changed = state.get(room["sensor"] + ".last_changed")
             seconds_without_value = (datetime.now(timezone.utc) - last_changed).total_seconds()
             if seconds_without_value >= SENSOR_TIMEOUT:
                 needs_heat = False
-        elif temperature <= round(room["target"] - START_BELOW, 2):
+        elif temperature <= round(room_target - START_BELOW, 2):
             needs_heat = True
-        elif temperature >= room["target"]:
+        elif temperature >= room_target:
             needs_heat = False
 
         # Send commands only to relays that are not already in the right state.
@@ -142,6 +159,8 @@ WATCHED = [
 ]
 for room in ROOMS:
     WATCHED.append(room["sensor"])
+    WATCHED.append(room["thermostat"])                    # turned on or off
+    WATCHED.append(room["thermostat"] + ".temperature")   # target changed
 
 
 @state_trigger(WATCHED)
