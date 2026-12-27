@@ -2,6 +2,13 @@
 
 Room-by-room heating in Home Assistant, with no cloud for the relays or sensors. A Sonoff 4CH R3 running ESPHome switches the heating for each room, Zigbee sensors measure the temperature, and a short Pyscript program decides when to heat and when to start the boiler.
 
+<p>
+  <img src="images/manifold.jpg" height="330" alt="Underfloor heating manifold with four black actuators wired to the Sonoff 4CH R3">
+  <img src="images/sonoff-installed.jpg" height="330" alt="Sonoff 4CH R3 mounted in the manifold cabinet">
+</p>
+
+Each relay opens one underfloor heating circuit through an electric actuator on the manifold.
+
 ## How it works
 
 Each room has its own thermostat in Home Assistant, which you can adjust from your phone, plus its own sensor and relays. With a target of 24 °C:
@@ -26,6 +33,7 @@ If something fails:
 |---|---|
 | Relays | Sonoff 4CH R3 (ESP8285, 1 MB flash) |
 | Temperature sensors | 2 × SONOFF SNZB-02DR2 (Zigbee, through ZHA) |
+| Actuators | 4 × E30NC-230 on the underfloor heating manifold (230 V), one per relay |
 | Boiler thermostat | A Tuya thermostat, as a `climate` entity in Home Assistant |
 | For flashing | Any classic ESP32 board, or a 3.3 V USB-serial adapter |
 
@@ -46,7 +54,7 @@ In the example, relays 1 and 2 belong to the living room, and relays 3 and 4 to 
 - **Never connect the serial pins while it has mains power.** During flashing, power it only with 3.3 V from the adapter.
 - Its outputs carry mains voltage. They are not dry contacts, so don't connect them directly to a boiler's low-voltage thermostat input.
 - If Home Assistant stops while the heating is on, the boiler thermostat keeps its last setting. Keep the boiler's own safety limits active.
-- If you are not used to mains wiring, ask an electrician.
+- The photos show one home installation, not a wiring guide. Mains voltage next to water pipes needs proper protection, so ask an electrician.
 
 ## Setup
 
