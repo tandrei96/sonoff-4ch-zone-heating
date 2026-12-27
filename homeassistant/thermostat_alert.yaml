@@ -1,0 +1,19 @@
+# Optional: phone notification if the boiler thermostat turns off while a room is still cold.
+# In Home Assistant: Settings > Automations & scenes > Create automation > Edit in YAML.
+# Replace the three entity names with your own.
+alias: Boiler thermostat alert
+triggers:
+  - trigger: state
+    entity_id: climate.boiler_thermostat
+    to: "off"
+conditions:
+  - condition: numeric_state
+    entity_id: sensor.living_room_temperature
+    below: 23
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: notify.my_phone
+    data:
+      message: The boiler thermostat turned off, but the living room is still cold.
+mode: single

@@ -1,0 +1,7 @@
+# Never publish: backups and compiled firmware may contain your Wi-Fi password and device keys
+*.bin
+*.elf
+secrets.yaml
+.esphome/
+__pycache__/
+*.log
